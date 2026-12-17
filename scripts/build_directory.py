@@ -17,8 +17,10 @@ def paged(path_template,max_pages=10):
     out=[]
     for page in range(1,max_pages+1):
         data=get(path_template.format(page=page)) or []
-        out.extend(data)
-        if len(data)<100:break
+        # Search endpoints return {"items": [...]}, list endpoints return [...]
+        items=data.get("items") or [] if isinstance(data,dict) else data
+        out.extend(items)
+        if len(items)<100:break
     return out
 def search_users(q):
     return [x["login"] for x in paged("/search/users?q="+urllib.parse.quote(q)+"&per_page=100&page={page}",10)]
